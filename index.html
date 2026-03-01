@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Budget Tracker</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ============================================================ -->
+<!-- AUTH: Login -->
+<!-- ============================================================ -->
+<div id="auth-login" class="auth-container">
+    <div class="auth-box">
+        <h1>Budget Tracker</h1>
+        <p class="subtitle">Sign in to your account</p>
+        <div id="login-alert" class="alert alert-error"></div>
+        <form id="login-form">
+            <div class="form-group">
+                <label for="login-email">Email</label>
+                <input type="email" id="login-email" required autocomplete="email">
+            </div>
+            <div class="form-group">
+                <label for="login-password">Password</label>
+                <input type="password" id="login-password" required autocomplete="current-password">
+            </div>
+            <div class="form-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="login-remember" checked>
+                    Remember me
+                </label>
+            </div>
+            <button type="submit" class="btn btn-primary" id="login-btn">Sign In</button>
+        </form>
+        <div class="auth-links">
+            <a href="#" id="show-reset">Forgot password?</a>
+            &nbsp;&middot;&nbsp;
+            <a href="#" id="show-signup">Create account</a>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- AUTH: Sign Up -->
+<!-- ============================================================ -->
+<div id="auth-signup" class="auth-container" style="display:none">
+    <div class="auth-box">
+        <h1>Create Account</h1>
+        <div id="signup-alert" class="alert alert-error"></div>
+        <div id="signup-success" class="alert alert-success"></div>
+        <form id="signup-form">
+            <div class="form-group">
+                <label for="signup-name">Full Name</label>
+                <input type="text" id="signup-name" required>
+            </div>
+            <div class="form-group">
+                <label for="signup-email">Email</label>
+                <input type="email" id="signup-email" required autocomplete="email">
+            </div>
+            <div class="form-group">
+                <label for="signup-password">Password</label>
+                <input type="password" id="signup-password" required minlength="6" autocomplete="new-password">
+            </div>
+            <button type="submit" class="btn btn-primary" id="signup-btn">Create Account</button>
+        </form>
+        <div class="auth-links">
+            <a href="#" id="show-login-from-signup">Back to sign in</a>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- AUTH: Password Reset -->
+<!-- ============================================================ -->
+<div id="auth-reset" class="auth-container" style="display:none">
+    <div class="auth-box">
+        <h1>Reset Password</h1>
+        <p class="subtitle">Enter your email to receive a reset link</p>
+        <div id="reset-alert" class="alert alert-error"></div>
+        <div id="reset-success" class="alert alert-success"></div>
+        <form id="reset-form">
+            <div class="form-group">
+                <label for="reset-email">Email</label>
+                <input type="email" id="reset-email" required autocomplete="email">
+            </div>
+            <button type="submit" class="btn btn-primary" id="reset-btn">Send Reset Link</button>
+        </form>
+        <div class="auth-links">
+            <a href="#" id="show-login-from-reset">Back to sign in</a>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- MAIN APP -->
+<!-- ============================================================ -->
+<div id="app" class="app-container">
+
+    <!-- Header -->
+    <header class="app-header">
+        <h1>Budget Tracker</h1>
+        <div class="header-actions">
+            <span class="user-email" id="user-email"></span>
+            <button class="btn btn-ghost btn-sm" id="logout-btn">Sign Out</button>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="nav-tabs">
+        <button class="nav-tab active" data-tab="dashboard">Dashboard</button>
+        <button class="nav-tab" data-tab="bills">Bills</button>
+        <button class="nav-tab" data-tab="income">Income</button>
+        <button class="nav-tab" data-tab="optionals">Optionals</button>
+        <button class="nav-tab" data-tab="users" id="users-tab" style="display:none">Users</button>
+    </nav>
+
+    <!-- ============================================================ -->
+    <!-- TAB: Dashboard -->
+    <!-- ============================================================ -->
+    <div id="tab-dashboard" class="tab-content active">
+        <div class="tab-header">
+            <h2>Dashboard</h2>
+            <div>
+                <span id="dash-month" style="color:var(--text-secondary);font-size:0.875rem"></span>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="dash-card">
+                <h3>Unpaid Bills</h3>
+                <div class="dash-value negative" id="dash-unpaid-bills">$0.00</div>
+                <div class="dash-subtitle" id="dash-unpaid-bills-count">0 bills</div>
+            </div>
+            <div class="dash-card">
+                <h3>Unpaid Income</h3>
+                <div class="dash-value positive" id="dash-unpaid-income">$0.00</div>
+                <div class="dash-subtitle" id="dash-unpaid-income-count">0 entries</div>
+            </div>
+            <div class="dash-card">
+                <h3>Surplus / Deficit</h3>
+                <div class="dash-value neutral" id="dash-surplus">$0.00</div>
+                <div class="dash-subtitle">Income minus bills this month</div>
+            </div>
+            <div class="dash-card">
+                <h3>Optionals Total</h3>
+                <div class="dash-value neutral" id="dash-optionals">$0.00</div>
+                <div class="dash-subtitle" id="dash-optionals-count">0 items</div>
+            </div>
+        </div>
+
+        <div class="dash-section">
+            <h3>Upcoming Unpaid Bills</h3>
+            <ul class="dash-list" id="dash-bills-list">
+                <li class="empty-state">No unpaid bills this month</li>
+            </ul>
+        </div>
+
+        <div class="dash-section">
+            <h3>Expected Income</h3>
+            <ul class="dash-list" id="dash-income-list">
+                <li class="empty-state">No unpaid income this month</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- TAB: Bills -->
+    <!-- ============================================================ -->
+    <div id="tab-bills" class="tab-content">
+        <div class="tab-header">
+            <h2>Bills</h2>
+            <button class="btn btn-primary btn-sm" id="add-bill-btn">+ Add Bill</button>
+        </div>
+
+        <!-- Add Bill Form -->
+        <div id="bill-form-container" class="add-form">
+            <h3 id="bill-form-title">Add New Bill</h3>
+            <form id="bill-form">
+                <input type="hidden" id="bill-edit-id">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="bill-payee">Payee</label>
+                        <input type="text" id="bill-payee" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="bill-amount">Amount ($)</label>
+                        <input type="number" id="bill-amount" step="0.01" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="bill-due-date">Due Date</label>
+                        <input type="date" id="bill-due-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="bill-priority">Priority</label>
+                        <select id="bill-priority">
+                            <option value="high">High</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="low">Low</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="bill-type">Type</label>
+                        <select id="bill-type">
+                            <option value="fixed">Fixed</option>
+                            <option value="estimated">Estimated</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="bill-category">Category</label>
+                        <select id="bill-category">
+                            <option value="unpaid">Unpaid</option>
+                            <option value="paid">Paid</option>
+                            <option value="overdue">Overdue</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="bill-recurring">Recurring</label>
+                        <select id="bill-recurring">
+                            <option value="false">One-off</option>
+                            <option value="true">Recurring</option>
+                        </select>
+                    </div>
+                    <div class="form-group frequency-field" id="bill-frequency-group">
+                        <label for="bill-frequency">Frequency</label>
+                        <select id="bill-frequency">
+                            <option value="daily">Daily</option>
+                            <option value="weekly">Weekly</option>
+                            <option value="fortnightly">Fortnightly</option>
+                            <option value="monthly" selected>Monthly</option>
+                            <option value="3-monthly">3-Monthly</option>
+                            <option value="6-monthly">6-Monthly</option>
+                            <option value="12-monthly">12-Monthly</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="bill-description">Description</label>
+                    <input type="text" id="bill-description">
+                </div>
+                <div class="form-group">
+                    <label for="bill-comments">Comments</label>
+                    <textarea id="bill-comments" rows="2"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-ghost btn-sm" id="bill-cancel-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary btn-sm" id="bill-save-btn">Save Bill</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Bills Table -->
+        <div class="table-container">
+            <table class="data-table" id="bills-table">
+                <thead>
+                    <tr>
+                        <th>Payee</th>
+                        <th>Description</th>
+                        <th>Amount</th>
+                        <th>Due Date</th>
+                        <th>Priority</th>
+                        <th>Type</th>
+                        <th>Category</th>
+                        <th>Recurring</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="bills-tbody">
+                    <tr><td colspan="9" class="empty-state">No bills added yet</td></tr>
+                </tbody>
+            </table>
+            <div class="table-totals" id="bills-totals">
+                <div class="total-item">
+                    <span class="total-label">Unpaid:</span>
+                    <span class="total-value unpaid" id="bills-total-unpaid">$0.00</span>
+                </div>
+                <div class="total-item">
+                    <span class="total-label">Paid:</span>
+                    <span class="total-value paid" id="bills-total-paid">$0.00</span>
+                </div>
+                <div class="total-item">
+                    <span class="total-label">Overdue:</span>
+                    <span class="total-value overdue" id="bills-total-overdue">$0.00</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- TAB: Income -->
+    <!-- ============================================================ -->
+    <div id="tab-income" class="tab-content">
+        <div class="tab-header">
+            <h2>Income</h2>
+            <button class="btn btn-primary btn-sm" id="add-income-btn">+ Add Income</button>
+        </div>
+
+        <!-- Add Income Form -->
+        <div id="income-form-container" class="add-form">
+            <h3 id="income-form-title">Add New Income</h3>
+            <form id="income-form">
+                <input type="hidden" id="income-edit-id">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="income-payer">Payer</label>
+                        <input type="text" id="income-payer" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="income-amount">Amount ($)</label>
+                        <input type="number" id="income-amount" step="0.01" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="income-due-date">Due Date</label>
+                        <input type="date" id="income-due-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="income-category">Category</label>
+                        <select id="income-category">
+                            <option value="unpaid">Unpaid</option>
+                            <option value="paid">Paid</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="income-recurring">Recurring</label>
+                        <select id="income-recurring">
+                            <option value="false">One-off</option>
+                            <option value="true">Recurring</option>
+                        </select>
+                    </div>
+                    <div class="form-group frequency-field" id="income-frequency-group">
+                        <label for="income-frequency">Frequency</label>
+                        <select id="income-frequency">
+                            <option value="daily">Daily</option>
+                            <option value="weekly">Weekly</option>
+                            <option value="fortnightly">Fortnightly</option>
+                            <option value="monthly" selected>Monthly</option>
+                            <option value="3-monthly">3-Monthly</option>
+                            <option value="6-monthly">6-Monthly</option>
+                            <option value="12-monthly">12-Monthly</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="income-description">Description</label>
+                    <input type="text" id="income-description">
+                </div>
+                <div class="form-group">
+                    <label for="income-comments">Comments</label>
+                    <textarea id="income-comments" rows="2"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-ghost btn-sm" id="income-cancel-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary btn-sm" id="income-save-btn">Save Income</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Income Table -->
+        <div class="table-container">
+            <table class="data-table" id="income-table">
+                <thead>
+                    <tr>
+                        <th>Payer</th>
+                        <th>Description</th>
+                        <th>Amount</th>
+                        <th>Due Date</th>
+                        <th>Category</th>
+                        <th>Recurring</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="income-tbody">
+                    <tr><td colspan="7" class="empty-state">No income added yet</td></tr>
+                </tbody>
+            </table>
+            <div class="table-totals" id="income-totals">
+                <div class="total-item">
+                    <span class="total-label">Unpaid:</span>
+                    <span class="total-value unpaid" id="income-total-unpaid">$0.00</span>
+                </div>
+                <div class="total-item">
+                    <span class="total-label">Paid:</span>
+                    <span class="total-value paid" id="income-total-paid">$0.00</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- TAB: Optionals -->
+    <!-- ============================================================ -->
+    <div id="tab-optionals" class="tab-content">
+        <div class="tab-header">
+            <h2>Optionals</h2>
+            <button class="btn btn-primary btn-sm" id="add-optional-btn">+ Add Item</button>
+        </div>
+
+        <!-- Add Optional Form -->
+        <div id="optional-form-container" class="add-form">
+            <h3 id="optional-form-title">Add New Item</h3>
+            <form id="optional-form">
+                <input type="hidden" id="optional-edit-id">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="optional-company">Company</label>
+                        <input type="text" id="optional-company" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="optional-amount">Amount ($)</label>
+                        <input type="number" id="optional-amount" step="0.01" min="0" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="optional-description">Description</label>
+                    <input type="text" id="optional-description">
+                </div>
+                <div class="form-group">
+                    <label for="optional-comments">Comments</label>
+                    <textarea id="optional-comments" rows="2"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-ghost btn-sm" id="optional-cancel-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary btn-sm" id="optional-save-btn">Save Item</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Optionals Table -->
+        <div class="table-container">
+            <table class="data-table" id="optionals-table">
+                <thead>
+                    <tr>
+                        <th>Company</th>
+                        <th>Description</th>
+                        <th>Amount</th>
+                        <th>Comments</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="optionals-tbody">
+                    <tr><td colspan="5" class="empty-state">No items added yet</td></tr>
+                </tbody>
+            </table>
+            <div class="table-totals" id="optionals-totals">
+                <div class="total-item">
+                    <span class="total-label">Total:</span>
+                    <span class="total-value total" id="optionals-total">$0.00</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- TAB: Users (Admin only) -->
+    <!-- ============================================================ -->
+    <div id="tab-users" class="tab-content">
+        <div class="tab-header">
+            <h2>User Management</h2>
+            <button class="btn btn-primary btn-sm" id="add-user-btn">+ Add User</button>
+        </div>
+
+        <!-- Add User Form -->
+        <div id="user-form-container" class="add-form">
+            <h3>Add New User</h3>
+            <form id="user-form">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="user-name">Full Name</label>
+                        <input type="text" id="user-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="user-email-input">Email</label>
+                        <input type="email" id="user-email-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="user-password">Password</label>
+                        <input type="password" id="user-password" required minlength="6">
+                    </div>
+                    <div class="form-group">
+                        <label for="user-role">Role</label>
+                        <select id="user-role">
+                            <option value="standard">Standard User</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-ghost btn-sm" id="user-cancel-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary btn-sm">Add User</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Users Table -->
+        <div class="table-container">
+            <table class="user-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Joined</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="users-tbody">
+                    <tr><td colspan="5" class="empty-state">Loading users...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- ============================================================ -->
+<!-- Detail Modal (Notes + Attachments) -->
+<!-- ============================================================ -->
+<div id="detail-modal" class="modal-overlay">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 id="modal-title">Details</h3>
+            <button class="btn-icon" id="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div id="modal-info" style="margin-bottom:16px;font-size:0.8125rem;color:var(--text-secondary)"></div>
+            <div class="form-group">
+                <label for="modal-notes">Notes</label>
+                <textarea id="modal-notes" rows="4"></textarea>
+            </div>
+            <div class="attachment-area">
+                <label style="font-size:0.8125rem;color:var(--text-secondary);display:block;margin-bottom:6px">Attachment</label>
+                <div id="modal-attachment-current" class="attachment-current" style="display:none">
+                    <span>Current: </span>
+                    <a id="modal-attachment-link" href="#" target="_blank">file</a>
+                    <button class="btn-icon" id="modal-remove-attachment" title="Remove">&times;</button>
+                </div>
+                <input type="file" id="modal-attachment-input" style="font-size:0.8125rem">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-ghost btn-sm" id="modal-cancel-btn">Cancel</button>
+            <button class="btn btn-primary btn-sm" id="modal-save-btn">Save</button>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/bills.js"></script>
+<script src="js/income.js"></script>
+<script src="js/optionals.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/users.js"></script>
+<script src="js/modal.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>
